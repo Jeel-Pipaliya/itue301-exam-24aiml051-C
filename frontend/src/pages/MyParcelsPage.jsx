@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import ParcelCard from '../components/ParcelCard';
@@ -23,38 +23,38 @@ const MyParcelsPage = () => {
   const [error, setError] = useState('');
   const [statusFilter, setStatusFilter] = useState('All');
 
-  useEffect(() => {
-    const fetchParcels = async () => {
-      setLoading(true);
-      setError('');
-      try {
-        const res = await fetch(`${API_URL}/parcels/my`, {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-        });
+  const fetchParcels = useCallback(async () => {
+    setLoading(true);
+    setError('');
+    try {
+      const res = await fetch(`${API_URL}/parcels/my`, {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
 
-        if (res.status === 401) {
-          logout();
-          navigate('/', { replace: true });
-          return;
-        }
-
-        if (!res.ok) {
-          throw new Error('Failed to fetch parcels');
-        }
-
-        const data = await res.json();
-        setParcels(data.parcels || []);
-      } catch {
-        setError('Unable to load your parcels. Please try again.');
-      } finally {
-        setLoading(false);
+      if (res.status === 401) {
+        logout();
+        navigate('/', { replace: true });
+        return;
       }
-    };
 
-    fetchParcels();
+      if (!res.ok) {
+        throw new Error('Failed to fetch parcels');
+      }
+
+      const data = await res.json();
+      setParcels(data.parcels || []);
+    } catch {
+      setError('Unable to load your parcels. Please try again.');
+    } finally {
+      setLoading(false);
+    }
   }, [token, logout, navigate]);
+
+  useEffect(() => {
+    fetchParcels();
+  }, [fetchParcels]);
 
   const handleCancel = async (trackingId) => {
     const target = parcels.find((p) => p.trackingId === trackingId);
@@ -95,55 +95,76 @@ const MyParcelsPage = () => {
       : parcels.filter((parcel) => parcel.status === statusFilter);
 
   return (
-    <div className="container">
-      <div className="page-header">
-        <h1 className="page-title">My Parcels</h1>
+    <>
+      <main className="main-container">
+        <div className="page-top">
+          <div>
+            <h1 className="serif-title">My Parcels</h1>
+            <p className="page-subtitle">
+              Live shipments fetched from GET /api/v1/parcels/my · Filter or cancel booked parcels in place.
+            </p>
+          </div>
 
-        <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-          <label className="form-label" htmlFor="statusFilter" style={{ marginBottom: 0 }}>
-            Filter by Status:
-          </label>
-          <select
-            id="statusFilter"
-            className="form-select"
-            style={{ width: 'auto' }}
-            value={statusFilter}
-            onChange={(e) => setStatusFilter(e.target.value)}
-          >
-            {STATUS_OPTIONS.map((status) => (
-              <option key={status} value={status}>
-                {status}
-              </option>
+          <div className="filter-controls">
+            <label htmlFor="statusFilter" style={{ fontSize: '0.84rem', fontWeight: 600 }}>
+              Status:
+            </label>
+            <select
+              id="statusFilter"
+              className="form-select"
+              style={{ width: 'auto', borderRadius: '9999px', padding: '0.42rem 1rem' }}
+              value={statusFilter}
+              onChange={(e) => setStatusFilter(e.target.value)}
+            >
+              {STATUS_OPTIONS.map((status) => (
+                <option key={status} value={status}>
+                  {status}
+                </option>
+              ))}
+            </select>
+            <button
+              type="button"
+              className="refresh-btn"
+              onClick={fetchParcels}
+              title="Refresh parcels"
+              aria-label="Refresh parcels"
+            >
+              ↻
+            </button>
+          </div>
+        </div>
+
+        {loading && <div className="loading-state">Loading your parcels...</div>}
+
+        {!loading && error && <div className="alert alert-error">{error}</div>}
+
+        {!loading && !error && filteredParcels.length === 0 && (
+          <div className="card-glass">No parcels found for the selected filter.</div>
+        )}
+
+        {!loading && filteredParcels.length > 0 && (
+          <div className="parcel-grid">
+            {filteredParcels.map((parcel) => (
+              <ParcelCard
+                key={parcel._id || parcel.trackingId}
+                trackingId={parcel.trackingId}
+                destinationCity={parcel.destinationCity}
+                weightKg={parcel.weightKg}
+                serviceType={parcel.serviceType}
+                status={parcel.status}
+                charge={parcel.charge}
+                onCancel={handleCancel}
+              />
             ))}
-          </select>
-        </div>
-      </div>
+          </div>
+        )}
+      </main>
 
-      {loading && <div className="loading-state">Loading your parcels...</div>}
-
-      {!loading && error && <div className="alert alert-error">{error}</div>}
-
-      {!loading && !error && filteredParcels.length === 0 && (
-        <div className="card">No parcels found for the selected filter.</div>
-      )}
-
-      {!loading && filteredParcels.length > 0 && (
-        <div className="parcel-grid">
-          {filteredParcels.map((parcel) => (
-            <ParcelCard
-              key={parcel._id || parcel.trackingId}
-              trackingId={parcel.trackingId}
-              destinationCity={parcel.destinationCity}
-              weightKg={parcel.weightKg}
-              serviceType={parcel.serviceType}
-              status={parcel.status}
-              charge={parcel.charge}
-              onCancel={handleCancel}
-            />
-          ))}
-        </div>
-      )}
-    </div>
+      <footer className="app-footer">
+        <span>SwiftParcel Courier System · Client-Side Filter &amp; In-State Cancel</span>
+        <span className="mono">GET /api/v1/parcels/my</span>
+      </footer>
+    </>
   );
 };
 

@@ -10,7 +10,7 @@ const AgentPanel = lazy(() => import('./pages/AgentPanel'));
 
 const App = () => {
   return (
-    <>
+    <div className="app-shell">
       <NavBar />
       <Routes>
         <Route path="/" element={<LoginPage />} />
@@ -41,7 +41,7 @@ const App = () => {
           }
         />
       </Routes>
-    </>
+    </div>
   );
 };
 

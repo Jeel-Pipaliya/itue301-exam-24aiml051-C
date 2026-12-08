@@ -14,6 +14,7 @@ router.get('/', async (req, res, next) => {
       res.set('X-Cache', 'HIT');
       return res.status(200).json({
         success: true,
+        cacheStatus: 'HIT',
         hubs: cachedHubs,
       });
     }
@@ -24,6 +25,7 @@ router.get('/', async (req, res, next) => {
     res.set('X-Cache', 'MISS');
     return res.status(200).json({
       success: true,
+      cacheStatus: 'MISS',
       hubs,
     });
   } catch (err) {

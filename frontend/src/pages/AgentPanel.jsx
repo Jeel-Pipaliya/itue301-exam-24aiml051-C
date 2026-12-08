@@ -4,29 +4,54 @@ import { useAuth } from '../context/AuthContext';
 
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000/api/v1';
 
+const FLOW = ['booked', 'in-transit', 'out-for-delivery', 'delivered'];
+
+const STATUS_BADGE = {
+  booked: { backgroundColor: '#dbeafe', color: '#1d4ed8' },
+  'in-transit': { backgroundColor: '#ffedd5', color: '#c2410c' },
+  'out-for-delivery': { backgroundColor: '#f3e8ff', color: '#7e22ce' },
+  delivered: { backgroundColor: '#bbf7d0', color: '#15803d' },
+  cancelled: { backgroundColor: '#f1f5f9', color: '#475569' },
+};
+
 const AgentPanel = () => {
   const { token, role } = useAuth();
   const [hubs, setHubs] = useState([]);
-  const [parcelId, setParcelId] = useState('');
-  const [nextStatus, setNextStatus] = useState('in-transit');
+  const [parcels, setParcels] = useState([]);
+  const [cacheHeader, setCacheHeader] = useState('MISS');
   const [feedback, setFeedback] = useState('');
   const [error, setError] = useState('');
 
   useEffect(() => {
     if (role !== 'agent') return;
-    const loadHubs = async () => {
+
+    const loadData = async () => {
       try {
-        const res = await fetch(`${API_URL}/hubs`);
-        const data = await res.json();
-        if (res.ok) {
-          setHubs(data.hubs || []);
+        const [hubRes, parcelRes] = await Promise.all([
+          fetch(`${API_URL}/hubs`),
+          fetch(`${API_URL}/parcels`, {
+            headers: { Authorization: `Bearer ${token}` },
+          }),
+        ]);
+
+        const xCache = hubRes.headers.get('X-Cache');
+        const hubData = await hubRes.json();
+        if (hubRes.ok) {
+          setHubs(hubData.hubs || []);
+          setCacheHeader(xCache || hubData.cacheStatus || 'MISS');
+        }
+
+        const parcelData = await parcelRes.json();
+        if (parcelRes.ok) {
+          setParcels(parcelData.parcels || []);
         }
       } catch {
-        // Ignore initial hub load errors in placeholder panel
+        setError('Unable to load dispatch queue');
       }
     };
-    loadHubs();
-  }, [role]);
+
+    loadData();
+  }, [role, token]);
 
   if (role !== 'agent') {
     return <Navigate to="/my-parcels" replace />;
@@ -44,19 +69,24 @@ const AgentPanel = () => {
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.message || 'Failed to update hub');
+
       setHubs((prev) => prev.map((h) => (h._id === hubId ? data.hub : h)));
-      setFeedback(`Updated hub "${data.hub.name}" operational status.`);
+      setCacheHeader('INVALIDATED');
+      setFeedback(`Updated "${data.hub.name}" and invalidated hubs cache.`);
     } catch (err) {
       setError(err.message);
     }
   };
 
-  const handleStatusUpdate = async (e) => {
-    e.preventDefault();
+  const handleAdvanceStatus = async (parcel) => {
+    const idx = FLOW.indexOf(parcel.status);
+    if (idx === -1 || idx >= FLOW.length - 1) return;
+    const nextStatus = FLOW[idx + 1];
+
     setError('');
     setFeedback('');
     try {
-      const res = await fetch(`${API_URL}/parcels/${parcelId.trim()}/status`, {
+      const res = await fetch(`${API_URL}/parcels/${parcel._id}/status`, {
         method: 'PATCH',
         headers: {
           'Content-Type': 'application/json',
@@ -65,90 +95,113 @@ const AgentPanel = () => {
         body: JSON.stringify({ status: nextStatus }),
       });
       const data = await res.json();
-      if (!res.ok) throw new Error(data.message || 'Failed to update parcel status');
-      setFeedback(
-        `Parcel ${data.parcel.trackingId} transitioned to "${data.parcel.status}".`
-      );
+      if (!res.ok) throw new Error(data.message || 'Failed to advance parcel status');
+
+      setParcels((prev) => prev.map((p) => (p._id === parcel._id ? data.parcel : p)));
+      setFeedback(`${data.parcel.trackingId} moved to ${data.parcel.status}.`);
     } catch (err) {
       setError(err.message);
     }
   };
 
-  return (
-    <div className="container">
-      <div className="card">
-        <div className="page-header">
-          <h1 className="page-title">Agent Operations Panel</h1>
-        </div>
+  const activeParcels = parcels.filter(
+    (p) => p.status !== 'delivered' && p.status !== 'cancelled'
+  );
 
-        <p style={{ color: '#475569', marginBottom: '1.25rem' }}>
-          Delivery Agent workspace for advancing parcel status transitions and managing
-          hub availability.
-        </p>
+  return (
+    <>
+      <main className="main-container">
+        <div className="page-top">
+          <div>
+            <h1 className="serif-title">Agent Dispatch &amp; Hub Control</h1>
+            <p className="page-subtitle">
+              Lazy-loaded chunk via React.lazy + Suspense · Role-guarded (agent) operations.
+            </p>
+          </div>
+          <span className="cache-badge">⚙ X-Cache: {cacheHeader} (hubs:all)</span>
+        </div>
 
         {error && <div className="alert alert-error">{error}</div>}
         {feedback && <div className="alert alert-success">{feedback}</div>}
 
-        <h2 style={{ fontSize: '1.1rem', marginBottom: '0.75rem' }}>
-          Parcel Status Updates
-        </h2>
-        <form onSubmit={handleStatusUpdate} style={{ marginBottom: '2rem' }}>
-          <div className="form-group">
-            <label className="form-label" htmlFor="agentParcelId">
-              Parcel ID
-            </label>
-            <input
-              id="agentParcelId"
-              className="form-input"
-              type="text"
-              placeholder="Enter MongoDB Parcel _id"
-              value={parcelId}
-              onChange={(e) => setParcelId(e.target.value)}
-              required
-            />
-          </div>
-          <div className="form-group">
-            <label className="form-label" htmlFor="agentNextStatus">
-              Next Status (booked → in-transit → out-for-delivery → delivered)
-            </label>
-            <select
-              id="agentNextStatus"
-              className="form-select"
-              value={nextStatus}
-              onChange={(e) => setNextStatus(e.target.value)}
-            >
-              <option value="in-transit">in-transit</option>
-              <option value="out-for-delivery">out-for-delivery</option>
-              <option value="delivered">delivered</option>
-            </select>
-          </div>
-          <button type="submit" className="btn btn-primary">
-            Update Parcel Status
-          </button>
-        </form>
+        <div className="agent-grid">
+          <section>
+            <h2 className="section-heading">Active Parcel Status Queue</h2>
+            <div className="queue-list">
+              {activeParcels.length === 0 && (
+                <div className="card-glass">No active parcels in the dispatch queue.</div>
+              )}
+              {activeParcels.map((parcel) => {
+                const idx = FLOW.indexOf(parcel.status);
+                const nextStatus = idx >= 0 && idx < FLOW.length - 1 ? FLOW[idx + 1] : null;
+                const badgeStyle = STATUS_BADGE[parcel.status] || STATUS_BADGE.cancelled;
 
-        <h2 style={{ fontSize: '1.1rem', marginBottom: '0.5rem' }}>
-          Hub Operational Controls
-        </h2>
-        <div className="hub-list">
-          {hubs.map((hub) => (
-            <div key={hub._id} className="hub-item">
-              <div>
-                <strong>{hub.name}</strong> ({hub.city} - {hub.pincode}) —{' '}
-                <span>{hub.isOperational ? 'Operational' : 'Offline'}</span>
-              </div>
-              <button
-                type="button"
-                className="btn btn-secondary"
-                onClick={() => handleToggleHub(hub._id)}
-              >
-                Toggle Status
-              </button>
+                return (
+                  <div key={parcel._id} className="queue-item">
+                    <div>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+                        <span className="mono" style={{ fontWeight: 700, fontSize: '0.92rem' }}>
+                          {parcel.trackingId}
+                        </span>
+                        <span className="status-pill" style={badgeStyle}>
+                          {parcel.status}
+                        </span>
+                      </div>
+                      <div className="page-subtitle" style={{ fontSize: '0.82rem' }}>
+                        Destination: {parcel.destinationCity} · {Number(parcel.weightKg).toFixed(1)} kg
+                      </div>
+                    </div>
+
+                    {nextStatus && (
+                      <button
+                        type="button"
+                        className="btn-advance"
+                        onClick={() => handleAdvanceStatus(parcel)}
+                      >
+                        ➔ Move to {nextStatus}
+                      </button>
+                    )}
+                  </div>
+                );
+              })}
             </div>
-          ))}
+          </section>
+
+          <section>
+            <h2 className="section-heading">Hub Operational Status</h2>
+            <div className="hub-list">
+              {hubs.map((hub) => (
+                <div key={hub._id} className="hub-card">
+                  <div>
+                    <div style={{ fontWeight: 700, fontSize: '0.96rem' }}>{hub.name}</div>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginTop: '0.25rem' }}>
+                      <span className="mono" style={{ fontSize: '0.82rem', color: '#475569' }}>
+                        {hub.pincode}
+                      </span>
+                      <span className={hub.isOperational ? 'hub-pill-op' : 'hub-pill-off'}>
+                        {hub.isOperational ? 'Operational' : 'Offline'}
+                      </span>
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    className="btn-toggle"
+                    onClick={() => handleToggleHub(hub._id)}
+                  >
+                    Toggle
+                  </button>
+                </div>
+              ))}
+            </div>
+          </section>
         </div>
-      </div>
-    </div>
+      </main>
+
+      <footer className="app-footer">
+        <span>SwiftParcel Courier System · Lazy Chunk AgentPanel.js</span>
+        <span className="mono">PATCH /api/v1/parcels/:id/status</span>
+      </footer>
+    </>
   );
 };
 

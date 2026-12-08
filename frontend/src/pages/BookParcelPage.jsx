@@ -11,8 +11,8 @@ const BookParcelPage = () => {
   const [hubs, setHubs] = useState([]);
   const [originHubId, setOriginHubId] = useState('');
   const [destinationCity, setDestinationCity] = useState('');
-  const [weightKg, setWeightKg] = useState('1');
-  const [serviceType, setServiceType] = useState('standard');
+  const [weightKg, setWeightKg] = useState('2');
+  const [serviceType, setServiceType] = useState('express');
 
   const [loadingHubs, setLoadingHubs] = useState(true);
   const [submitting, setSubmitting] = useState(false);
@@ -47,10 +47,13 @@ const BookParcelPage = () => {
 
   // Derived during render from weightKg and serviceType (not stored in separate state)
   const numericWeight = parseFloat(weightKg);
+  const validWeight = Number.isFinite(numericWeight) && numericWeight > 0 ? numericWeight : 0;
   const estimatedCharge =
-    Number.isFinite(numericWeight) && numericWeight > 0
-      ? Math.round((50 + 20 * numericWeight) * (serviceType === 'express' ? 1.5 : 1))
+    validWeight > 0
+      ? Math.round((50 + 20 * validWeight) * (serviceType === 'express' ? 1.5 : 1))
       : 0;
+
+  const selectedHub = hubs.find((h) => h._id === originHubId);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -94,104 +97,187 @@ const BookParcelPage = () => {
   };
 
   return (
-    <div className="container" style={{ maxWidth: '560px' }}>
-      <div className="card">
-        <div className="page-header">
-          <h1 className="page-title">Book a Parcel</h1>
+    <>
+      <main className="main-container">
+        <div className="page-top">
+          <div>
+            <h1 className="serif-title">Book a New Parcel</h1>
+            <p className="page-subtitle">
+              Select an operational origin hub, enter destination and weight, and review your live estimated charge.
+            </p>
+          </div>
         </div>
 
-        {error && <div className="alert alert-error">{error}</div>}
+        <div className="book-grid">
+          <section className="card-glass">
+            {error && <div className="alert alert-error">{error}</div>}
 
-        {bookedParcel && (
-          <div className="alert alert-success">
-            Parcel booked successfully! Tracking ID:{' '}
-            <strong>{bookedParcel.trackingId}</strong> (Charge: ₹{bookedParcel.charge})
-          </div>
-        )}
+            {bookedParcel && (
+              <div className="alert alert-success">
+                Parcel booked! Tracking ID: <strong className="mono">{bookedParcel.trackingId}</strong> (Charge: ₹{bookedParcel.charge})
+              </div>
+            )}
 
-        <form onSubmit={handleSubmit}>
-          <div className="form-group">
-            <label className="form-label" htmlFor="originHubId">
-              Origin Hub
-            </label>
-            <select
-              id="originHubId"
-              className="form-select"
-              value={originHubId}
-              onChange={(e) => setOriginHubId(e.target.value)}
-              disabled={loadingHubs}
-              required
-            >
-              {hubs.length === 0 && <option value="">No hubs available</option>}
-              {hubs.map((hub) => (
-                <option key={hub._id} value={hub._id}>
-                  {hub.name} — {hub.city} ({hub.pincode})
-                  {!hub.isOperational ? ' [Not Operational]' : ''}
-                </option>
-              ))}
-            </select>
-          </div>
+            <form onSubmit={handleSubmit}>
+              <div className="form-group">
+                <label className="form-label" htmlFor="originHubId">
+                  Origin Hub
+                </label>
+                <select
+                  id="originHubId"
+                  className="form-select"
+                  value={originHubId}
+                  onChange={(e) => setOriginHubId(e.target.value)}
+                  disabled={loadingHubs}
+                  required
+                >
+                  {hubs.length === 0 && <option value="">No hubs available</option>}
+                  {hubs.map((hub) => (
+                    <option key={hub._id} value={hub._id}>
+                      {hub.name} ({hub.pincode}) — {hub.isOperational ? 'Operational' : 'Offline'}
+                    </option>
+                  ))}
+                </select>
+                <div className="field-hint">
+                  Cached from GET /api/v1/hubs · Non-operational hubs are blocked
+                </div>
+              </div>
 
-          <div className="form-group">
-            <label className="form-label" htmlFor="destinationCity">
-              Destination City
-            </label>
-            <input
-              id="destinationCity"
-              className="form-input"
-              type="text"
-              placeholder="e.g., Mumbai"
-              value={destinationCity}
-              onChange={(e) => setDestinationCity(e.target.value)}
-              required
-            />
-          </div>
+              <div className="two-col">
+                <div className="form-group">
+                  <label className="form-label" htmlFor="destinationCity">
+                    Destination City
+                  </label>
+                  <input
+                    id="destinationCity"
+                    className="form-input"
+                    type="text"
+                    placeholder="Vadodara"
+                    value={destinationCity}
+                    onChange={(e) => setDestinationCity(e.target.value)}
+                    required
+                  />
+                </div>
 
-          <div className="form-group">
-            <label className="form-label" htmlFor="weightKg">
-              Weight (kg) (0.1 - 30)
-            </label>
-            <input
-              id="weightKg"
-              className="form-input"
-              type="number"
-              step="0.1"
-              min="0.1"
-              max="30"
-              value={weightKg}
-              onChange={(e) => setWeightKg(e.target.value)}
-              required
-            />
-          </div>
+                <div className="form-group">
+                  <label className="form-label" htmlFor="weightKg">
+                    Weight (kg)
+                  </label>
+                  <input
+                    id="weightKg"
+                    className="form-input"
+                    type="number"
+                    step="0.1"
+                    min="0.1"
+                    max="30"
+                    value={weightKg}
+                    onChange={(e) => setWeightKg(e.target.value)}
+                    required
+                  />
+                </div>
+              </div>
 
-          <div className="form-group">
-            <label className="form-label" htmlFor="serviceType">
-              Service Type
-            </label>
-            <select
-              id="serviceType"
-              className="form-select"
-              value={serviceType}
-              onChange={(e) => setServiceType(e.target.value)}
-            >
-              <option value="standard">Standard</option>
-              <option value="express">Express (1.5x)</option>
-            </select>
-          </div>
+              <div className="form-group">
+                <span className="form-label">Service Type</span>
+                <div className="service-cards">
+                  <button
+                    type="button"
+                    className={`service-option ${serviceType === 'standard' ? 'active-standard' : ''}`}
+                    onClick={() => setServiceType('standard')}
+                  >
+                    <div>
+                      <div className="service-title">Standard</div>
+                      <div className="service-desc">₹50 + ₹20/kg · 2–3 days</div>
+                    </div>
+                    <span aria-hidden="true">📦</span>
+                  </button>
 
-          <div className="estimate-box">Estimated charge: ₹{estimatedCharge}</div>
+                  <button
+                    type="button"
+                    className={`service-option ${serviceType === 'express' ? 'active-express' : ''}`}
+                    onClick={() => setServiceType('express')}
+                  >
+                    <div>
+                      <div className="service-title">Express</div>
+                      <div className="service-desc">1.5× priority · Next day</div>
+                    </div>
+                    <span aria-hidden="true">⚡</span>
+                  </button>
+                </div>
+              </div>
 
-          <button
-            type="submit"
-            className="btn btn-primary"
-            style={{ width: '100%' }}
-            disabled={submitting || loadingHubs}
-          >
-            {submitting ? 'Booking...' : 'Confirm & Book Parcel'}
-          </button>
-        </form>
-      </div>
-    </div>
+              <div className="estimate-banner">
+                <div>
+                  <div className="estimate-caption">Derived during render</div>
+                  <div className="estimate-value">Estimated charge: ₹{estimatedCharge}</div>
+                </div>
+                <span className="formula-pill">
+                  {serviceType === 'express'
+                    ? `(50 + 20×${validWeight}) × 1.5`
+                    : `50 + 20×${validWeight}`}
+                </span>
+              </div>
+
+              <button
+                type="submit"
+                className="btn-navy"
+                disabled={submitting || loadingHubs}
+              >
+                {submitting ? 'Booking Parcel...' : '➤ Book Parcel Now'}
+              </button>
+            </form>
+          </section>
+
+          <aside className="preview-card">
+            <div className="preview-header">
+              <strong style={{ fontSize: '1.05rem' }}>Live Dispatch Preview</strong>
+              <span className="express-pill">
+                {serviceType === 'express' ? 'EXPRESS' : 'STANDARD'}
+              </span>
+            </div>
+
+            <svg viewBox="0 0 320 115" width="100%" height="115" role="img" aria-label="Live route arc">
+              <path
+                d="M 48 68 Q 160 10 272 68"
+                fill="none"
+                stroke="#355594"
+                strokeWidth="3"
+                strokeDasharray="7 6"
+              />
+              <circle cx="48" cy="68" r="7" fill="#243e8b" />
+              <text x="48" y="96" textAnchor="middle" fontSize="11.5" fontWeight="600" fill="#334155">
+                {selectedHub ? `${selectedHub.city} Hub` : 'Origin Hub'}
+              </text>
+
+              <circle cx="272" cy="68" r="7" fill="#5aa8d6" />
+              <text x="272" y="96" textAnchor="middle" fontSize="11.5" fontWeight="600" fill="#334155">
+                {destinationCity.trim() || 'Destination'}
+              </text>
+            </svg>
+
+            <div className="preview-metrics">
+              <div>
+                <div className="metric-label">Parcel Weight</div>
+                <div style={{ fontSize: '1.25rem', fontWeight: 700 }}>
+                  {validWeight.toFixed(1)} kg
+                </div>
+              </div>
+              <div>
+                <div className="metric-label">Server-Verified Fee</div>
+                <div style={{ fontSize: '1.25rem', fontWeight: 700, color: '#243e8b' }}>
+                  ₹{estimatedCharge}
+                </div>
+              </div>
+            </div>
+          </aside>
+        </div>
+      </main>
+
+      <footer className="app-footer">
+        <span>SwiftParcel Courier System · Protected Route /book</span>
+        <span className="mono">POST /api/v1/parcels</span>
+      </footer>
+    </>
   );
 };
 

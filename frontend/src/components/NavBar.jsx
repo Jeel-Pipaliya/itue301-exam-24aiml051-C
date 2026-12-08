@@ -1,10 +1,11 @@
 import React from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 
 const NavBar = () => {
   const { customer, token, role, logout } = useAuth();
   const navigate = useNavigate();
+  const { pathname } = useLocation();
 
   const handleLogout = () => {
     logout();
@@ -12,39 +13,64 @@ const NavBar = () => {
   };
 
   return (
-    <nav className="navbar">
+    <header className="navbar">
       <Link to={token ? '/my-parcels' : '/'} className="navbar-brand">
-        SwiftParcel
+        <div className="brand-icon" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <rect x="1" y="3" width="15" height="13" rx="2" />
+            <polygon points="16 8 20 8 23 11 23 16 16 16 16 8" />
+            <circle cx="5.5" cy="18.5" r="2.5" />
+            <circle cx="18.5" cy="18.5" r="2.5" />
+          </svg>
+        </div>
+        <div className="brand-text-wrap">
+          <span className="brand-title">SwiftParcel</span>
+          <span className="brand-subtitle">
+            {token ? 'Courier Platform' : 'Regional Courier Network'}
+          </span>
+        </div>
       </Link>
 
-      <div className="navbar-links">
-        {!token ? (
-          <Link to="/" className="nav-link">
-            Login
+      {token && (
+        <nav className="navbar-center">
+          <Link
+            to="/book"
+            className={`nav-pill ${pathname === '/book' ? 'active' : ''}`}
+          >
+            Book Parcel
           </Link>
+          <Link
+            to="/my-parcels"
+            className={`nav-pill ${pathname === '/my-parcels' ? 'active' : ''}`}
+          >
+            My Parcels
+          </Link>
+          {role === 'agent' && (
+            <Link
+              to="/agent"
+              className={`nav-pill ${pathname === '/agent' ? 'active' : ''}`}
+            >
+              Agent Panel
+            </Link>
+          )}
+        </nav>
+      )}
+
+      <div className="navbar-right">
+        {!token ? (
+          <span className="dispatch-chip">⚡ Live Hub Dispatch</span>
         ) : (
           <>
-            <Link to="/book" className="nav-link">
-              Book Parcel
-            </Link>
-            <Link to="/my-parcels" className="nav-link">
-              My Parcels
-            </Link>
-            {role === 'agent' && (
-              <Link to="/agent" className="nav-link">
-                Agent Panel
-              </Link>
-            )}
-            <span className="nav-user">
-              {customer?.name} ({role})
+            <span className={`user-chip ${role === 'agent' ? 'agent' : ''}`}>
+              {role === 'agent' ? `${customer?.name} · agent` : customer?.name}
             </span>
-            <button type="button" className="btn btn-secondary" onClick={handleLogout}>
+            <button type="button" className="logout-btn" onClick={handleLogout}>
               Logout
             </button>
           </>
         )}
       </div>
-    </nav>
+    </header>
   );
 };
 
