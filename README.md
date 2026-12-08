@@ -132,12 +132,12 @@ Measured across 3 `MISS` requests (cache empty / invalidated via `PATCH /api/v1/
 
 | Request # | `X-Cache: MISS` (ms) | `X-Cache: HIT` (ms) |
 | :---: | :---: | :---: |
-| 1 | `37.51 ms` | `2.61 ms` |
-| 2 | `28.51 ms` | `3.88 ms` |
-| 3 | `37.08 ms` | `4.51 ms` |
-| **Average** | **`34.37 ms`** | **`3.67 ms`** |
+| 1 | `74.57 ms` | `2.48 ms` |
+| 2 | `51.20 ms` | `2.83 ms` |
+| 3 | `57.61 ms` | `2.91 ms` |
+| **Average** | **`61.13 ms`** | **`2.74 ms`** |
 
-**Interpretation:** Cache `HIT` responses are roughly ~9× faster than `MISS` responses because they return the serialized hub list directly from in-memory `node-cache` without incurring MongoDB query round-trip and document deserialization overhead.
+**Interpretation:** Cache `HIT` responses are over **22× faster** than `MISS` responses because they serve the serialized hub list directly from in-memory `node-cache` without incurring MongoDB Atlas network round-trip and query execution latency.
 
 ---
 
@@ -146,9 +146,9 @@ Measured across 3 `MISS` requests (cache empty / invalidated via `PATCH /api/v1/
 `POST /api/v1/parcels` emits `parcel-booked` and immediately returns `201` while `listeners/notificationListener.js` executes its 2-second simulated SMS delay asynchronously:
 
 ```text
-[NOTIFY] start 2026-12-08T08:30:00.013Z | Queuing SMS notification to jeel@test.com for trackingId=SP17967186000106849, destination=Mumbai
-[POST] /api/v1/parcels 201 4.80 ms
-[NOTIFY] done 2026-12-08T08:30:02.024Z | SMS notification sent to jeel@test.com for trackingId=SP17967186000106849 (Mumbai)
+[NOTIFY] start 2026-12-08T08:48:06.019Z | Queuing SMS notification to customer@swiftparcel.in for trackingId=SP17967196859121448, destination=Surat
+[POST] /api/v1/parcels 201 151.84 ms
+[NOTIFY] done 2026-12-08T08:48:08.027Z | SMS notification sent to customer@swiftparcel.in for trackingId=SP17967196859121448 (Surat)
 ```
 
 ---
