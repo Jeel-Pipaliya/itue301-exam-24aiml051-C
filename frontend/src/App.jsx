@@ -7,6 +7,7 @@ import BookParcelPage from './pages/BookParcelPage';
 import MyParcelsPage from './pages/MyParcelsPage';
 
 const AgentPanel = lazy(() => import('./pages/AgentPanel'));
+const AdminPanel = lazy(() => import('./pages/AdminPanel'));
 
 const App = () => {
   return (
@@ -36,6 +37,16 @@ const App = () => {
             <ProtectedRoute requiredRole="agent">
               <Suspense fallback={<div className="loading-state">Loading agent tools...</div>}>
                 <AgentPanel />
+              </Suspense>
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/admin"
+          element={
+            <ProtectedRoute requiredRole="admin">
+              <Suspense fallback={<div className="loading-state">Loading admin tools...</div>}>
+                <AdminPanel />
               </Suspense>
             </ProtectedRoute>
           }

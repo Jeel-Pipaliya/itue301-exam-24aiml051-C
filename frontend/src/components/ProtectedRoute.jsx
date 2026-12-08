@@ -10,7 +10,9 @@ const ProtectedRoute = ({ children, requiredRole }) => {
   }
 
   if (requiredRole && role !== requiredRole) {
-    return <Navigate to={role === 'agent' ? '/agent' : '/my-parcels'} replace />;
+    if (role === 'agent') return <Navigate to="/agent" replace />;
+    if (role === 'admin') return <Navigate to="/admin" replace />;
+    return <Navigate to="/my-parcels" replace />;
   }
 
   return children;

@@ -20,7 +20,9 @@ const LoginPage = () => {
 
   useEffect(() => {
     if (token) {
-      navigate(role === 'agent' ? '/agent' : '/my-parcels', { replace: true });
+      const target =
+        role === 'agent' ? '/agent' : role === 'admin' ? '/admin' : '/my-parcels';
+      navigate(target, { replace: true });
     }
   }, [token, role, navigate]);
 
@@ -31,6 +33,9 @@ const LoginPage = () => {
     if (type === 'agent') {
       setEmail('agent@swiftparcel.in');
       setPassword('Agent@123');
+    } else if (type === 'admin') {
+      setEmail('admin@swiftparcel.in');
+      setPassword('Admin@123');
     } else {
       setEmail('customer@swiftparcel.in');
       setPassword('Customer@123');
@@ -68,7 +73,13 @@ const LoginPage = () => {
           throw new Error(data.message || 'Login failed');
         }
         login(data.customer, data.token);
-        navigate(data.customer.role === 'agent' ? '/agent' : '/my-parcels', { replace: true });
+        const target =
+          data.customer.role === 'agent'
+            ? '/agent'
+            : data.customer.role === 'admin'
+            ? '/admin'
+            : '/my-parcels';
+        navigate(target, { replace: true });
       }
     } catch (err) {
       setError(err.message);
@@ -290,6 +301,13 @@ const LoginPage = () => {
                       onClick={() => fillDemo('agent')}
                     >
                       Agent
+                    </button>
+                    <button
+                      type="button"
+                      className="demo-pill"
+                      onClick={() => fillDemo('admin')}
+                    >
+                      Admin
                     </button>
                   </div>
                 </div>

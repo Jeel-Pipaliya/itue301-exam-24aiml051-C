@@ -12,7 +12,13 @@ const NavBar = () => {
     navigate('/');
   };
 
-  const homePath = !token ? '/' : role === 'agent' ? '/agent' : '/my-parcels';
+  const homePath = !token
+    ? '/'
+    : role === 'agent'
+    ? '/agent'
+    : role === 'admin'
+    ? '/admin'
+    : '/my-parcels';
 
   return (
     <header className="navbar">
@@ -35,7 +41,7 @@ const NavBar = () => {
 
       {token && (
         <nav className="navbar-center">
-          {role !== 'agent' && (
+          {role === 'customer' && (
             <>
               <Link
                 to="/book"
@@ -59,6 +65,14 @@ const NavBar = () => {
               Agent Panel
             </Link>
           )}
+          {role === 'admin' && (
+            <Link
+              to="/admin"
+              className={`nav-pill ${pathname === '/admin' ? 'active' : ''}`}
+            >
+              Admin Panel
+            </Link>
+          )}
         </nav>
       )}
 
@@ -67,8 +81,10 @@ const NavBar = () => {
           <span className="dispatch-chip">⚡ Live Hub Dispatch</span>
         ) : (
           <>
-            <span className={`user-chip ${role === 'agent' ? 'agent' : ''}`}>
-              {role === 'agent' ? `${customer?.name} · agent` : customer?.name}
+            <span className={`user-chip ${role === 'agent' || role === 'admin' ? 'agent' : ''}`}>
+              {role === 'agent' || role === 'admin'
+                ? `${customer?.name} · ${role}`
+                : customer?.name}
             </span>
             <button type="button" className="logout-btn" onClick={handleLogout}>
               Logout

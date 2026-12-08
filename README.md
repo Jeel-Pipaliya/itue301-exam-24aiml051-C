@@ -37,6 +37,7 @@ itue301-exam-24aiml051-C/
 │   │   ├── Hub.js
 │   │   └── Parcel.js
 │   └── routes/
+│       ├── adminRoutes.js
 │       ├── authRoutes.js
 │       ├── hubRoutes.js
 │       └── parcelRoutes.js
@@ -55,6 +56,7 @@ itue301-exam-24aiml051-C/
         ├── context/
         │   └── AuthContext.jsx
         └── pages/
+            ├── AdminPanel.jsx
             ├── AgentPanel.jsx
             ├── BookParcelPage.jsx
             ├── LoginPage.jsx
@@ -80,6 +82,7 @@ itue301-exam-24aiml051-C/
    ```
    - Demo Customer: `customer@swiftparcel.in` / `Customer@123` (role: `customer`)
    - Demo Agent: `agent@swiftparcel.in` / `Agent@123` (role: `agent`)
+   - Demo Admin: `admin@swiftparcel.in` / `Admin@123` (role: `admin`)
 
 ---
 
@@ -115,7 +118,7 @@ The Express API runs at `http://localhost:5000` with endpoints under `/api/v1/`.
 | Build Variant | Main JS Bundle (`index-*.js`) | Gzipped Size | Separate `AgentPanel` Chunk |
 | :--- | :---: | :---: | :---: |
 | **Before lazy loading** (static import) | `180.04 kB` | `57.85 kB` | None (bundled in main) |
-| **After lazy loading** (`React.lazy` + `Suspense`) | `188.20 kB` | `60.43 kB` | `5.37 kB` (`gzip: 2.12 kB`) |
+| **After lazy loading** (`React.lazy` + `Suspense`) | `188.92 kB` | `60.54 kB` | `AgentPanel` `5.37 kB` (`gzip: 2.12 kB`), `AdminPanel` `6.64 kB` (`gzip: 2.14 kB`) |
 
 ---
 
