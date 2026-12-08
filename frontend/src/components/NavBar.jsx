@@ -12,9 +12,11 @@ const NavBar = () => {
     navigate('/');
   };
 
+  const homePath = !token ? '/' : role === 'agent' ? '/agent' : '/my-parcels';
+
   return (
     <header className="navbar">
-      <Link to={token ? '/my-parcels' : '/'} className="navbar-brand">
+      <Link to={homePath} className="navbar-brand">
         <div className="brand-icon" aria-hidden="true">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
             <rect x="1" y="3" width="15" height="13" rx="2" />
@@ -33,18 +35,22 @@ const NavBar = () => {
 
       {token && (
         <nav className="navbar-center">
-          <Link
-            to="/book"
-            className={`nav-pill ${pathname === '/book' ? 'active' : ''}`}
-          >
-            Book Parcel
-          </Link>
-          <Link
-            to="/my-parcels"
-            className={`nav-pill ${pathname === '/my-parcels' ? 'active' : ''}`}
-          >
-            My Parcels
-          </Link>
+          {role !== 'agent' && (
+            <>
+              <Link
+                to="/book"
+                className={`nav-pill ${pathname === '/book' ? 'active' : ''}`}
+              >
+                Book Parcel
+              </Link>
+              <Link
+                to="/my-parcels"
+                className={`nav-pill ${pathname === '/my-parcels' ? 'active' : ''}`}
+              >
+                My Parcels
+              </Link>
+            </>
+          )}
           {role === 'agent' && (
             <Link
               to="/agent"

@@ -90,6 +90,28 @@ const LoginPage = () => {
               status updates from pickup to doorstep delivery.
             </p>
 
+            <div className="fleet-card">
+              <img
+                src="/images/van-fleet.svg"
+                alt="SwiftParcel delivery fleet"
+                className="fleet-img"
+              />
+              <div>
+                <div style={{ marginBottom: '0.25rem' }}>
+                  <span className="fleet-meta-tag">LIVE FLEET</span>
+                  <span style={{ fontSize: '0.76rem', color: '#526071', fontWeight: 600 }}>
+                    99.4% On-Time
+                  </span>
+                </div>
+                <div style={{ fontWeight: 700, fontSize: '0.96rem' }}>
+                  Express &amp; Standard Dispatch
+                </div>
+                <div style={{ fontSize: '0.8rem', color: '#526071', marginTop: '0.15rem' }}>
+                  Real-time parcel tracking across Ahmedabad, Vadodara, Surat &amp; Rajkot hubs.
+                </div>
+              </div>
+            </div>
+
             <div className="corridor-card">
               <div className="corridor-header">
                 <span>Active Gujarat Corridor</span>

@@ -115,7 +115,7 @@ The Express API runs at `http://localhost:5000` with endpoints under `/api/v1/`.
 | Build Variant | Main JS Bundle (`index-*.js`) | Gzipped Size | Separate `AgentPanel` Chunk |
 | :--- | :---: | :---: | :---: |
 | **Before lazy loading** (static import) | `180.04 kB` | `57.85 kB` | None (bundled in main) |
-| **After lazy loading** (`React.lazy` + `Suspense`) | `186.37 kB` | `60.02 kB` | `4.45 kB` (`gzip: 1.81 kB`) |
+| **After lazy loading** (`React.lazy` + `Suspense`) | `188.20 kB` | `60.43 kB` | `5.37 kB` (`gzip: 2.12 kB`) |
 
 ---
 

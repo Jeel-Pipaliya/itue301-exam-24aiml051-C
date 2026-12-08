@@ -236,6 +236,12 @@ const BookParcelPage = () => {
               </span>
             </div>
 
+            <img
+              src="/images/scooter-delivery.svg"
+              alt="Courier dispatch rider"
+              className="preview-illustration"
+            />
+
             <svg viewBox="0 0 320 115" width="100%" height="115" role="img" aria-label="Live route arc">
               <path
                 d="M 48 68 Q 160 10 272 68"

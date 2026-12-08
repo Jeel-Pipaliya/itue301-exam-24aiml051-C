@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import ParcelCard from '../components/ParcelCard';
 
@@ -94,6 +94,12 @@ const MyParcelsPage = () => {
       ? parcels
       : parcels.filter((parcel) => parcel.status === statusFilter);
 
+  const totalCount = parcels.length;
+  const activeCount = parcels.filter(
+    (p) => p.status !== 'delivered' && p.status !== 'cancelled'
+  ).length;
+  const deliveredCount = parcels.filter((p) => p.status === 'delivered').length;
+
   return (
     <>
       <main className="main-container">
@@ -133,6 +139,34 @@ const MyParcelsPage = () => {
             </button>
           </div>
         </div>
+
+        <section className="summary-banner">
+          <div className="summary-left">
+            <img
+              src="/images/scooter-delivery.svg"
+              alt="Courier scooter delivery"
+              className="banner-thumb"
+            />
+            <div className="stat-row">
+              <div className="stat-box">
+                <div className="stat-label">Total</div>
+                <div className="stat-num">{totalCount}</div>
+              </div>
+              <div className="stat-box">
+                <div className="stat-label">Active</div>
+                <div className="stat-num">{activeCount}</div>
+              </div>
+              <div className="stat-box">
+                <div className="stat-label">Delivered</div>
+                <div className="stat-num">{deliveredCount}</div>
+              </div>
+            </div>
+          </div>
+
+          <Link to="/book" className="btn-navy-pill">
+            ＋ Book Another
+          </Link>
+        </section>
 
         {loading && <div className="loading-state">Loading your parcels...</div>}
 

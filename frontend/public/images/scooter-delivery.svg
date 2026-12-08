@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 180" fill="none">
+  <rect width="360" height="180" rx="14" fill="#fbf0dc"/>
+  <ellipse cx="182" cy="150" rx="120" ry="12" fill="#e7d7bd"/>
+  <!-- Speed lines -->
+  <line x1="34" y1="74" x2="88" y2="74" stroke="#7dd3fc" stroke-width="3.5" stroke-linecap="round"/>
+  <line x1="20" y1="94" x2="76" y2="94" stroke="#bae6fd" stroke-width="3.5" stroke-linecap="round"/>
+  <line x1="268" y1="78" x2="322" y2="78" stroke="#7dd3fc" stroke-width="3.5" stroke-linecap="round"/>
+  <line x1="280" y1="98" x2="336" y2="98" stroke="#bae6fd" stroke-width="3.5" stroke-linecap="round"/>
+  <!-- Rear Parcel Box -->
+  <rect x="88" y="66" width="44" height="36" rx="5" fill="#7dd3ec" stroke="#0f172a" stroke-width="2.5"/>
+  <line x1="88" y1="78" x2="132" y2="78" stroke="#0f172a" stroke-width="2"/>
+  <rect x="103" y="84" width="14" height="8" rx="2" fill="#ffffff"/>
+  <!-- Rider -->
+  <circle cx="176" cy="42" r="15" fill="#38bdf8" stroke="#0f172a" stroke-width="2.5"/>
+  <path d="M163 40 C166 26 190 26 191 42 Z" fill="#243e8b" stroke="#0f172a" stroke-width="2"/>
+  <circle cx="180" cy="46" r="8" fill="#fed7aa"/>
+  <path d="M154 64 C156 54 188 54 192 68 L194 98 H150 Z" fill="#38bdf8" stroke="#0f172a" stroke-width="2.5"/>
+  <path d="M180 68 L210 78" stroke="#0f172a" stroke-width="6" stroke-linecap="round"/>
+  <path d="M180 68 L210 78" stroke="#38bdf8" stroke-width="3.5" stroke-linecap="round"/>
+  <!-- Scooter Body -->
+  <path d="M112 106 H196 L216 74 H232 L222 108 L244 126 H112 Z" fill="#2563eb" stroke="#0f172a" stroke-width="2.5" stroke-linejoin="round"/>
+  <rect x="140" y="96" width="42" height="10" rx="5" fill="#1e293b"/>
+  <circle cx="222" cy="74" r="5" fill="#fde047" stroke="#0f172a" stroke-width="2"/>
+  <!-- Wheels -->
+  <circle cx="130" cy="136" r="18" fill="#1e293b" stroke="#0f172a" stroke-width="2.5"/>
+  <circle cx="130" cy="136" r="8" fill="#e2e8f0"/>
+  <circle cx="234" cy="136" r="18" fill="#1e293b" stroke="#0f172a" stroke-width="2.5"/>
+  <circle cx="234" cy="136" r="8" fill="#e2e8f0"/>
+</svg>

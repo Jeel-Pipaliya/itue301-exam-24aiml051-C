@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 190" fill="none">
+  <rect width="320" height="190" rx="14" fill="#eef6fc"/>
+  <path d="M0 142 Q80 130 160 142 T320 138 L320 190 L0 190 Z" fill="#dbeafe"/>
+  <rect x="24" y="156" width="272" height="10" rx="5" fill="#cbd5e1"/>
+  <rect x="44" y="160" width="24" height="2" rx="1" fill="#ffffff"/>
+  <rect x="96" y="160" width="24" height="2" rx="1" fill="#ffffff"/>
+  <rect x="148" y="160" width="24" height="2" rx="1" fill="#ffffff"/>
+  <rect x="200" y="160" width="24" height="2" rx="1" fill="#ffffff"/>
+  <rect x="252" y="160" width="24" height="2" rx="1" fill="#ffffff"/>
+  <g opacity="0.55">
+    <rect x="22" y="54" width="34" height="88" rx="4" fill="#bfdbfe"/>
+    <rect x="64" y="72" width="28" height="70" rx="4" fill="#bfdbfe"/>
+    <rect x="228" y="62" width="36" height="80" rx="4" fill="#bfdbfe"/>
+    <rect x="270" y="44" width="30" height="98" rx="4" fill="#bfdbfe"/>
+  </g>
+  <circle cx="268" cy="36" r="16" fill="#fde68a"/>
+  <!-- Parcel boxes on roof -->
+  <rect x="114" y="52" width="34" height="24" rx="4" fill="#e6b88a" stroke="#1e293b" stroke-width="2"/>
+  <rect x="150" y="58" width="28" height="18" rx="4" fill="#d4a373" stroke="#1e293b" stroke-width="2"/>
+  <rect x="122" y="76" width="62" height="4" rx="2" fill="#1e293b"/>
+  <!-- Delivery Van Body -->
+  <path d="M88 80 H200 C208 80 214 84 218 92 L232 114 C236 120 238 124 238 132 V146 C238 150 234 154 228 154 H88 C82 154 78 150 78 144 V90 C78 84 82 80 88 80 Z" fill="#243e8b" stroke="#0f172a" stroke-width="2.5"/>
+  <rect x="92" y="92" width="76" height="46" rx="6" fill="#38bdf8" stroke="#0f172a" stroke-width="2"/>
+  <path d="M104 114 L126 102 L148 114 L126 126 Z" fill="#ffffff" opacity="0.9"/>
+  <path d="M180 92 H208 L222 114 H180 V92 Z" fill="#bae6fd" stroke="#0f172a" stroke-width="2"/>
+  <rect x="228" y="128" width="10" height="8" rx="2" fill="#fde047"/>
+  <!-- Wheels -->
+  <circle cx="114" cy="154" r="14" fill="#1e293b" stroke="#0f172a" stroke-width="2"/>
+  <circle cx="114" cy="154" r="6" fill="#e2e8f0"/>
+  <circle cx="204" cy="154" r="14" fill="#1e293b" stroke="#0f172a" stroke-width="2"/>
+  <circle cx="204" cy="154" r="6" fill="#e2e8f0"/>
+  <!-- Speed lines -->
+  <line x1="36" y1="102" x2="66" y2="102" stroke="#60a5fa" stroke-width="3" stroke-linecap="round"/>
+  <line x1="24" y1="118" x2="64" y2="118" stroke="#93c5fd" stroke-width="3" stroke-linecap="round"/>
+  <line x1="42" y1="134" x2="68" y2="134" stroke="#60a5fa" stroke-width="3" stroke-linecap="round"/>
+</svg>

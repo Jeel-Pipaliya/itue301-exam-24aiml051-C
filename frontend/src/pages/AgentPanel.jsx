@@ -107,6 +107,7 @@ const AgentPanel = () => {
   const activeParcels = parcels.filter(
     (p) => p.status !== 'delivered' && p.status !== 'cancelled'
   );
+  const onlineHubsCount = hubs.filter((h) => h.isOperational).length;
 
   return (
     <>
@@ -120,6 +121,37 @@ const AgentPanel = () => {
           </div>
           <span className="cache-badge">⚙ X-Cache: {cacheHeader} (hubs:all)</span>
         </div>
+
+        <section className="pipeline-banner">
+          <div className="pipeline-left">
+            <img
+              src="/images/hub-dispatch.svg"
+              alt="Regional hub warehouse"
+              className="banner-thumb"
+            />
+            <div>
+              <div
+                className="mono"
+                style={{ fontSize: '0.72rem', fontWeight: 700, color: '#243e8b', letterSpacing: '0.04em' }}
+              >
+                NODE-CACHE 60s TTL · EVENTEMITTER ASYNC
+              </div>
+              <div style={{ fontWeight: 700, fontSize: '1.08rem', marginTop: '0.15rem' }}>
+                Regional Hub &amp; Parcel Pipeline
+              </div>
+              <div style={{ fontSize: '0.82rem', color: '#526071', marginTop: '0.15rem' }}>
+                Advance parcels forward one stage at a time or toggle hub availability to invalidate cache.
+              </div>
+            </div>
+          </div>
+
+          <div className="hubs-online-box">
+            <div className="stat-label">Hubs Online</div>
+            <div className="stat-num">
+              {onlineHubsCount} / {hubs.length}
+            </div>
+          </div>
+        </section>
 
         {error && <div className="alert alert-error">{error}</div>}
         {feedback && <div className="alert alert-success">{feedback}</div>}
